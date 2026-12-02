@@ -13,7 +13,7 @@ Aplikace je logicky rozdělena do 6 samostatných zobrazení (views), přičemž
 3.  **`/catalog` (Katalog prvků):** Seznam dostupného hardwaru se specifikacemi (počet portů, propustnost, podporované funkce).
 4.  **`/analysis/:id` (Analýza projektu):** Přehled zapojení, správnosti IP konfigurace, izolovaných uzlů a katalogových parametrů zařízení. Nejde o živou telemetrii.
 5.  **`/node/:nodeId` (Konfigurace uzlu - Detail):** Zobrazení s formuláři pro detailní nastavení konkrétního zařízení. Bude obsahovat klientskou validaci vstupů (např. kontrola správného formátu IPv4) pro funkce jako jsou DHCP pooly, režimy portů access/trunk s VLAN, definice VLAN u switchů nebo statické routování.
-6.  **`/settings` (Globální nastavení):** Zobrazení pro export nakreslené topologie aktivního projektu, její import a přehled způsobu ukládání dat.
+6.  **`/settings` (Globální nastavení):** Přehled způsobu ukládání dat s neaktivním náhledem budoucího importu a exportu topologie.
 
 **3. Způsob správy stavu a dat**
 *   **Globální stav (State Management):** Klientský stav bude spravován pomocí knihovny Zustand. Stav bude udržovat pole uzlů (nodes), spojů (edges) a konfigurační parametry jednotlivých síťových prvků.
@@ -21,5 +21,5 @@ Aplikace je logicky rozdělena do 6 samostatných zobrazení (views), přičemž
 *   **Mockování dat:** Katalog hardwarových prvků bude načítán z lokálního JSON souboru simulujícího externí API.
 
 **4. Použité nástroje a metody testování**
-*   **Testování:** Framework Jest bude využit pro jednotkové (unit) testy logiky na straně klienta. Testována bude především kritická validace – například funkce pro ověřování správného překryvu IP rozsahů. Testy pokrývají také výpočet analýzy a import/export projektu.
+*   **Testování:** Framework Jest bude využit pro jednotkové (unit) testy logiky na straně klienta. Testována bude především kritická validace – například funkce pro ověřování správného překryvu IP rozsahů. Testy pokrývají také výpočet analýzy a validaci uložených projektů.
 *   **Optimalizace:** K profilování výkonu frontendu bude použit nástroj Lighthouse integrovaný v prohlížeči. Navíc budou využity React DevTools pro odhalení zbytečných překreslování komplexních grafů na interaktivní ploše.

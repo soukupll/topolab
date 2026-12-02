@@ -218,7 +218,7 @@ function WorkspaceCanvas({ project }: { project: NetworkProject }) {
             Analýza →
           </Link>
           <Link className="button button--secondary button--small" to="/settings">
-            Exportovat <ArrowUpRight size={15} />
+            Nastavení <ArrowUpRight size={15} />
           </Link>
         </div>
       </section>

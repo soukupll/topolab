@@ -7,7 +7,7 @@ import type {
   TopologyEdge,
 } from '../types/network'
 import { createDefaultConfiguration } from '../features/configuration/configurationFactory'
-import { isNetworkProject } from '../services/importExport'
+import { isNetworkProject } from '../services/projectValidation'
 import { createId } from '../utils/id'
 
 const STORAGE_KEY = 'topolab.projects.v1'
@@ -243,7 +243,6 @@ interface ProjectStore {
     nodeId: string,
     configuration: DeviceConfiguration,
   ) => void
-  importProject: (project: NetworkProject) => string
   persistProjects: () => void
   clearStorageError: () => void
 }
@@ -325,24 +324,6 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       ),
       revision: state.revision + 1,
     })),
-  importProject: (project) => {
-    const timestamp = new Date().toISOString()
-    const imported: NetworkProject = {
-      ...project,
-      id: createId('project'),
-      name: project.name.replace(/ \(import\)$/, ''),
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    }
-
-    set((state) => ({
-      projects: [imported, ...state.projects],
-      activeProjectId: imported.id,
-      revision: state.revision + 1,
-    }))
-
-    return imported.id
-  },
   persistProjects: () => {
     if (typeof window === 'undefined') return
 

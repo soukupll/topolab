@@ -5,9 +5,6 @@ import type {
   NetworkProject,
   TopologyEdge,
 } from '../types/network'
-import { createId } from '../utils/id'
-
-const SCHEMA_VERSION = 1
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -126,44 +123,4 @@ export function isNetworkProject(value: unknown): value is NetworkProject {
   return value.edges.every(
     (edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target),
   )
-}
-
-export function serializeProject(project: NetworkProject): string {
-  return JSON.stringify(
-    {
-      schemaVersion: SCHEMA_VERSION,
-      project,
-    },
-    null,
-    2,
-  )
-}
-
-export function parseProjectFile(contents: string): NetworkProject {
-  let parsed: unknown
-
-  try {
-    parsed = JSON.parse(contents)
-  } catch {
-    throw new Error('Soubor neobsahuje platný JSON.')
-  }
-
-  if (!isRecord(parsed) || parsed.schemaVersion !== SCHEMA_VERSION) {
-    throw new Error('Soubor má nepodporovanou verzi formátu.')
-  }
-
-  const project = parsed.project
-  if (!isNetworkProject(project)) {
-    throw new Error('Soubor neobsahuje platnou síťovou topologii.')
-  }
-
-  const timestamp = new Date().toISOString()
-
-  return {
-    ...project,
-    id: createId('project'),
-    name: `${project.name} (import)`,
-    createdAt: timestamp,
-    updatedAt: timestamp,
-  }
 }

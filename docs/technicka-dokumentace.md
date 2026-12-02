@@ -15,7 +15,7 @@ Aplikace obsahuje šest samostatných pohledů (neznámé adresy zachytí strán
 3. `/catalog` — vyhledávání a filtrování hardwaru podle kategorie.
 4. `/analysis/:id` — přehled propojení, platnosti IP konfigurace a katalogových parametrů.
 5. `/node/:nodeId` — formuláře konfigurace vybraného zařízení s odkazem na jeho analýzu.
-6. `/settings` — import a export topologie a přehled způsobu ukládání.
+6. `/settings` — přehled lokálního úložiště a neaktivní náhled tlačítek importu a exportu.
 
 ## Komponenty a stav
 
@@ -23,17 +23,15 @@ Aplikace obsahuje šest samostatných pohledů (neznámé adresy zachytí strán
 
 Globální stav projektů, aktivního projektu a případné chyby ukládání spravuje Zustand (`src/store/projectStore.ts`). Při prvním spuštění vznikne ukázkový projekt Kancelářská síť. Katalog se načítá klientskou službou z `public/data/devices.json` a jeho obsah se při načtení kontroluje. Jde o lokální mock API, které lze později nahradit skutečným backendovým endpointem.
 
-Projekty, uzly, jejich konfigurace a spojení se ukládají do LocalStorage. Změny grafu a zápis do úložiště se krátce slučují (debounce), aby se LocalStorage nepřepisovalo při každém pohybu myši. Import a export používá JSON s verzí schématu; import odmítne neplatný formát nebo odkazy na neexistující uzly. Aplikace zůstává čistě klientská a síťový provoz ani pakety nesimuluje.
+Projekty, uzly, jejich konfigurace a spojení se ukládají do LocalStorage. Při načtení se kontroluje struktura uložených projektů; při poškozených datech aplikace zobrazí chybu a použije ukázkový projekt. Změny grafu a zápis do úložiště se krátce slučují (debounce), aby se LocalStorage nepřepisovalo při každém pohybu myši. Tlačítka importu a exportu v nastavení jsou pouze neaktivní náhledy. Aplikace zůstává čistě klientská a síťový provoz ani pakety nesimuluje.
 
 ## Konfigurace a validace
 
 Konfigurace zařízení obsahuje hostname, síťová rozhraní, VLAN (definují se u switchů), DHCP pooly a statické trasy. Rozhraní podporují režimy access a trunk 802.1Q. Klientská validace kontroluje hostname, formát IPv4, souvislou masku podsítě, rozsah VLAN ID, platnost a pořadí adres v DHCP poolech, statické trasy a překrývání podsítí na rozhraních jednoho zařízení. Chybná pole jsou označena ve formuláři a neplatnou konfiguraci nelze uložit.
 
-Importovaný JSON se považuje za nedůvěryhodný vstup: před přidáním projektu se ověřuje verze formátu, struktura zařízení a spojení. Aplikace nevykonává importovaný obsah jako kód.
-
 ## Testování a spuštění
 
-Jednotkové testy používají Jest (tři sady): `src/features/configuration/networkValidation.test.ts` pokrývá IPv4 adresy, masky podsítě, překrývající se rozsahy a validaci konfigurace, `src/features/analysis/analysisMetrics.test.ts` výpočet analýzy a `src/services/importExport.test.ts` import a export (verze schématu, neplatný JSON, spojení na neexistující uzly). Projekt používá Oxlint pro lintování a TypeScript pro kontrolu typů.
+Jednotkové testy používají Jest (tři sady): `src/features/configuration/networkValidation.test.ts` pokrývá IPv4 adresy, masky podsítě, překrývající se rozsahy a validaci konfigurace, `src/features/analysis/analysisMetrics.test.ts` výpočet analýzy a `src/services/projectValidation.test.ts` strukturu projektů načtených z LocalStorage. Projekt používá Oxlint pro lintování a TypeScript pro kontrolu typů.
 
 ```bash
 npm install
