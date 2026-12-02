@@ -1,0 +1,68 @@
+[
+  {
+    "id": "router-isr-4331",
+    "name": "Edge Router",
+    "model": "ISR 4331",
+    "category": "router",
+    "icon": "router",
+    "portCount": 3,
+    "throughput": "100 Mbps",
+    "description": "Všestranný směrovač pro propojení podsítí a správu provozu.",
+    "capabilities": ["Statické směrování", "DHCP", "NAT"]
+  },
+  {
+    "id": "switch-catalyst-9200",
+    "name": "Core Switch",
+    "model": "Catalyst 9200L",
+    "category": "switch",
+    "icon": "switch",
+    "portCount": 24,
+    "throughput": "1 Gbps",
+    "description": "Přístupový switch s podporou VLAN a trunk portů.",
+    "capabilities": ["VLAN", "802.1Q trunk", "STP"]
+  },
+  {
+    "id": "server-proliant-microserver",
+    "name": "DHCP Server",
+    "model": "ProLiant MicroServer",
+    "category": "server",
+    "icon": "server",
+    "portCount": 2,
+    "throughput": "1 Gbps",
+    "description": "Server pro síťové služby, DHCP a interní aplikace.",
+    "capabilities": ["DHCP", "DNS", "Web server"]
+  },
+  {
+    "id": "workstation-pc",
+    "name": "Workstation",
+    "model": "Desktop PC",
+    "category": "endpoint",
+    "icon": "endpoint",
+    "portCount": 1,
+    "throughput": "1 Gbps",
+    "description": "Koncová stanice pro ověření konektivity v síti.",
+    "capabilities": ["IPv4", "DHCP client", "Ethernet"]
+  },
+  {
+    "id": "access-point-9100",
+    "name": "Access Point",
+    "model": "Catalyst 9100",
+    "category": "wireless",
+    "icon": "wireless",
+    "portCount": 2,
+    "throughput": "1.2 Gbps",
+    "description": "Bezdrátový přístupový bod pro rozšíření lokální sítě.",
+    "capabilities": ["Wi-Fi 6", "WPA3", "VLAN"]
+  },
+  {
+    "id": "firewall-ftd-1010",
+    "name": "Next-gen Firewall",
+    "model": "Secure Firewall 1010",
+    "category": "security",
+    "icon": "security",
+    "portCount": 8,
+    "throughput": "650 Mbps",
+    "description": "Bezpečnostní brána pro segmentaci a kontrolu provozu.",
+    "capabilities": ["ACL", "Stateful firewall", "VPN"]
+  }
+]

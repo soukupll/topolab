@@ -1,0 +1,12 @@
+// Keep the original cascade order; later partials contain intentional overrides.
+@use './shell';
+@use './shared';
+@use './dashboard';
+@use './forms';
+@use './catalog';
+@use './workspace';
+@use './configuration';
+@use './settings';
+@use './analysis';
+@use './responsive';
+@use './global';

@@ -1,0 +1,149 @@
+@use './tokens' as *;
+
+.dashboard-main-band,
+.catalog-content-band,
+.settings-grid,
+.configuration-grid,
+.dialog-card .field-control input,
+.dialog-card .field-control textarea {
+  color: var(--color-paper);
+  background: var(--color-carbon);
+}
+
+.floating-nav__actions,
+.analysis-heading__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-control > span,
+.panel-heading {
+  @include flex-between;
+
+  gap: 8px;
+}
+
+.projects-grid,
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.brand-tile-row--footer .brand-tile,
+.dashboard-note__tiles .brand-tile,
+.page-intro__tiles .brand-tile {
+  width: 25px;
+  height: 25px;
+}
+
+.brand-tile-row--footer .brand-tile svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dashboard-note__tiles .brand-tile svg,
+.page-intro__tiles .brand-tile svg {
+  width: 13px;
+  height: 13px;
+}
+
+.device-card__model,
+.section-index {
+  color: var(--color-steel);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.project-card__number,
+.analysis-insight--rate > strong {
+  font-family: var(--font-mono);
+}
+
+.app-footer__meta svg,
+.analysis-metric__top svg {
+  color: var(--color-chalk);
+}
+
+.flow-canvas .react-flow__attribution a,
+.analysis-insights .analysis-section-heading > svg {
+  color: var(--color-fog);
+}
+
+.device-card__icon,
+.settings-card__icon {
+  @include square(34px);
+}
+
+.metric-card:last-child,
+.analysis-metric:last-child {
+  border-right: 0;
+}
+
+.panel-heading h3,
+.settings-card__heading h3 {
+  margin: 4px 0 0;
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: var(--font-weight-bold);
+}
+
+.palette-device__copy,
+.settings-project-summary > div:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.palette-device__copy small,
+.analysis-device-row__name small,
+.analysis-device-row__rate small,
+.analysis-device-row__interfaces small {
+  @include text-ellipsis;
+
+  color: var(--color-steel);
+  font-family: var(--font-secondary);
+  font-size: 12px;
+}
+
+.inspector-content > p,
+.node-detail-heading p {
+  margin: 0;
+  color: var(--color-fog);
+  font-family: var(--font-secondary);
+  font-size: 12px;
+}
+
+.inspector-data-list > div > span,
+.settings-project-summary span {
+  color: var(--color-ash);
+  font-size: 12px;
+}
+
+.inspector-empty strong,
+.validation-card__header strong {
+  color: var(--color-paper);
+  font-size: 12px;
+}
+
+.button--secondary,
+.button--ghost {
+  border-color: var(--color-slate);
+  color: var(--color-paper);
+  background: transparent;
+}
+
+.dashboard-note > a:hover,
+.icon-button:hover,
+.panel-heading__link:hover {
+  border-color: var(--color-ash);
+  background: var(--color-graphite);
+}
+
+.icon-button--danger:hover {
+  border-color: var(--color-chalk);
+  background: var(--color-graphite);
+}

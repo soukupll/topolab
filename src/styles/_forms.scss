@@ -1,0 +1,146 @@
+@use './tokens' as *;
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.dialog-card {
+  @include bordered-surface(var(--color-graphite));
+
+  width: min(100%, 450px);
+  padding: 24px;
+  color: var(--color-paper);
+
+  &__top {
+    @include flex-between;
+
+    margin-bottom: 18px;
+  }
+
+  h2 {
+    margin: 8px 0;
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
+
+  &__description {
+    margin: 0 0 18px;
+    color: var(--color-fog);
+    font-family: var(--font-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.dialog-icon {
+  @include circular-frame(34px);
+}
+
+.form-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.dialog-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.field-control {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--color-fog);
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+}
+
+.field-control > span small {
+  color: var(--color-steel);
+  font-size: 12px;
+  font-weight: var(--font-weight-regular);
+}
+
+.field-control input,
+.field-control select,
+.field-control textarea,
+.search-field input {
+  @include bordered-surface;
+
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  color: var(--color-paper);
+  transition: border-color 130ms ease, outline-color 130ms ease;
+}
+
+.field-control {
+  input,
+  select {
+    height: 38px;
+    padding: 0 10px;
+  }
+}
+
+.field-control textarea {
+  min-height: 74px;
+  resize: vertical;
+  padding: 10px;
+}
+
+.field-control input:focus,
+.field-control select:focus,
+.field-control textarea:focus,
+.search-field input:focus {
+  border-color: var(--color-chalk);
+  outline: 1px solid var(--color-chalk);
+  outline-offset: 1px;
+}
+
+.field-control {
+  input[aria-invalid='true'],
+  select[aria-invalid='true'] {
+    border-color: var(--color-ash);
+  }
+}
+
+.field-control input:disabled {
+  color: var(--color-steel);
+  background: var(--color-graphite);
+}
+
+.field-control input::placeholder,
+.field-control textarea::placeholder,
+.search-field input::placeholder {
+  color: var(--color-steel);
+}
+
+.field-error {
+  color: var(--color-paper);
+  font-size: 12px;
+  line-height: 1.4;
+
+  &::before {
+    content: '! ';
+  }
+}
+
+.field-hint {
+  margin: 7px 0 0;
+  color: var(--color-ash);
+  font-size: 12px;
+}
+

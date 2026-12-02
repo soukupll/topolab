@@ -1,0 +1,59 @@
+$breakpoint-lg: 1020px;
+$breakpoint-md: 760px;
+$breakpoint-sm: 560px;
+
+@mixin constrained-width($horizontal-gap: 0px) {
+  @if $horizontal-gap == 0px {
+    width: min(100%, var(--page-max-width));
+  } @else {
+    width: min(calc(100% - #{$horizontal-gap}), var(--page-max-width));
+  }
+}
+
+@mixin square($size) {
+  width: $size;
+  height: $size;
+}
+
+@mixin flex-between($align-items: center) {
+  display: flex;
+  align-items: $align-items;
+  justify-content: space-between;
+}
+
+@mixin text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin bordered-surface(
+  $background: var(--color-carbon),
+  $border-color: var(--color-iron)
+) {
+  border: 1px solid $border-color;
+  border-radius: var(--radius-small);
+  background: $background;
+}
+
+@mixin circular-frame(
+  $size: null,
+  $border-color: var(--color-slate),
+  $background: null,
+  $color: var(--color-chalk)
+) {
+  display: grid;
+
+  @if $size {
+    @include square($size);
+  }
+
+  place-items: center;
+  border: 1px solid $border-color;
+  border-radius: var(--radius-round);
+  color: $color;
+
+  @if $background {
+    background: $background;
+  }
+}
