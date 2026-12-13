@@ -1,44 +1,62 @@
 # Technická dokumentace — Topolab
 
-## Framework a struktura
+## Účel a použité technologie
 
-Topolab je jednostránková aplikace (SPA) vytvořená v Reactu 19, TypeScriptu a Vite. Routování zajišťuje React Router. Společný shell obsahuje navigaci a pracovní stav; jednotlivé stránky jsou rozdělené podle funkčních oblastí v `src/features/`. Interaktivní plátno používá React Flow (`@xyflow/react`), ikony Lucide a responzivní vlastní styly v SCSS (`src/styles/`, rozdělené podle částí aplikace).
+Topolab je frontendová SPA pro vizuální návrh síťových topologií. Uživatel vytváří projekt, skládá zařízení na pracovní plochu, propojuje je, konfiguruje a prohlíží souhrnnou analýzu. Aplikace se nepřipojuje ke skutečným síťovým zařízením a neměří ani nesimuluje síťový provoz.
 
-Vizuální systém kombinuje terminálovou strukturu s identitou síťového nástroje Topolab: používá tmavé vrstvy (`#000000`, `#111111`, `#191919`, `#202020`), ostré dvoupixelové rohy, monospaced typografii a ploché povrchy bez stínů a přechodů. Základním písmem je lokálně načítaný **IBM Plex Mono**; **Inter** zůstává pro delší vysvětlující text. Oranžová (`#da5c2c`) vyhrazuje hlavní akce. Pět síťových ikon má samostatné odstíny oranžové a žluté, zatímco panely zůstávají neutrální. Písma se načítají z balíčků aplikace, bez požadavků na externí fontový server. Úplná pravidla jsou v `src/assets/desing/desinsystem.md`.
+Uživatelské rozhraní je vytvořené v Reactu a TypeScriptu a sestavuje ho Vite. React Router zajišťuje navigaci mezi stránkami, Zustand spravuje stav projektů a React Flow poskytuje editor s uzly zařízení a jejich propojeními. Vlastní vzhled uzlu zajišťuje komponenta `DeviceNode`. Styly jsou napsané v SCSS; ikony poskytuje Lucide. Fonty se načítají z balíčků aplikace, bez externího fontového serveru.
 
-Analýza nepředstírá živé měření: pokrytí konfigurace se počítá ze zapnutých rozhraní s platnou IPv4 adresou a maskou a propustnost se přebírá z katalogové specifikace zařízení. UI výslovně odlišuje katalogové hodnoty od telemetrie.
+## Struktura projektu
 
-Aplikace obsahuje šest samostatných pohledů (neznámé adresy zachytí stránka 404):
+- `src/` — zdrojový kód aplikace.
+  - `main.tsx` a `App.tsx` — vstup Reactu, routování, společné rozložení a napojení ukládání.
+  - `components/` — znovupoužitelné komponenty: aplikační rám `AppShell`, vlastní uzel React Flow `DeviceNode` a dekorativní řada značkových ikon.
+  - `features/` — obrazovky a logika podle oblastí. `dashboard/` spravuje přehled projektů; `workspace/` obsahuje editor; `catalog/` zobrazuje zařízení; `configuration/` vytváří výchozí konfiguraci a validuje formuláře; `analysis/` počítá a zobrazuje souhrny; `settings/` ukazuje stav místních dat. Jednotkové testy jsou u logiky, kterou ověřují.
+  - `services/` — `catalogService.ts` načítá a kontroluje katalog; `projectValidation.ts` ověřuje tvar projektů načtených z úložiště.
+  - `store/` — `projectStore.ts`, globální Zustand store pro projekty a jejich zápis do LocalStorage.
+  - `types/` — sdílené TypeScript typy zařízení, konfigurací, uzlů React Flow a projektů.
+  - `styles/` — hlavní SCSS vstup a styly rozdělené pro shell, editor, jednotlivé stránky, formuláře a responzivní rozložení.
+  - `utils/` — pomocné funkce, například vytváření identifikátorů.
+- `public/` — statické soubory obsluhované Vite. `data/devices.json` obsahuje lokální mock katalog; `assets/` obsahuje video a obrázek pro úvodní obrazovku.
+- `docs/` — technická dokumentace určená k odevzdání ve formátu PDF a její udržovaný Markdown zdroj.
+- Kořenové konfigurační soubory — `package.json` a `package-lock.json` popisují závislosti a příkazy; `tsconfig*.json` nastavují TypeScript, `vite.config.ts` Vite, `jest.config.cjs` testy Jest a `.oxlintrc.json` pravidla Oxlintu.
 
-1. `/dashboard` — přehled lokálních projektů a založení nového projektu.
-2. `/workspace/:id` — editor uzlů a spojení; zařízení lze přidávat z katalogu (kliknutím nebo přetažením), přesouvat, propojovat a odebírat.
-3. `/catalog` — vyhledávání a filtrování hardwaru podle kategorie.
-4. `/analysis/:id` — přehled propojení, platnosti IP konfigurace a katalogových parametrů.
-5. `/node/:nodeId` — formuláře konfigurace vybraného zařízení s odkazem na jeho analýzu.
-6. `/settings` — přehled lokálního úložiště a neaktivní náhled tlačítek importu a exportu.
+## Obrazovky a komponenty
 
-## Komponenty a stav
+Společná komponenta `AppShell` vykresluje navigaci a rám aplikace. React Router v `App.tsx` vybírá stránku podle adresy; neznámou adresu zachytí stránka 404. Aplikace má šest hlavních pohledů:
 
-`AppShell` poskytuje horní navigaci (odkazy na editor a analýzu míří na aktivní projekt), patičku a upozornění na chybu úložiště. Každý pohled má vlastní komponentu. Uzel editoru je vlastní React Flow komponenta; editor vedle něj zobrazuje katalog a panel vlastností.
+- `/dashboard` — seznam projektů a vytvoření nového;
+- `/workspace/:id` — editor uzlů a spojení v React Flow;
+- `/catalog` — lokální katalog s hledáním a filtrováním zařízení;
+- `/analysis/:id` — souhrn uzlů, spojení, konfigurace a katalogových hodnot;
+- `/node/:nodeId` — formulář konfigurace zvoleného zařízení;
+- `/settings` — přehled úložiště; tlačítka importu a exportu jsou neaktivní ukázka UI.
 
-Globální stav projektů, aktivního projektu a případné chyby ukládání spravuje Zustand (`src/store/projectStore.ts`). Při prvním spuštění vznikne ukázkový projekt Kancelářská síť. Katalog se načítá klientskou službou z `public/data/devices.json` a jeho obsah se při načtení kontroluje. Jde o lokální mock API, které lze později nahradit skutečným backendovým endpointem.
+Editor se načítá až při otevření pracovního prostoru. Katalog zařízení se zobrazuje v samostatné stránce i v panelu editoru. Kliknutí nebo přetažení zařízení vytvoří uzel; vlastní komponenta uzlu zobrazuje jeho název, typ, IP adresu a porty.
 
-Projekty, uzly, jejich konfigurace a spojení se ukládají do LocalStorage. Při načtení se kontroluje struktura uložených projektů; při poškozených datech aplikace zobrazí chybu a použije ukázkový projekt. Změny grafu a zápis do úložiště se krátce slučují (debounce), aby se LocalStorage nepřepisovalo při každém pohybu myši. Tlačítka importu a exportu v nastavení jsou pouze neaktivní náhledy. Aplikace zůstává čistě klientská a síťový provoz ani pakety nesimuluje.
+## Stav, data a jejich uložení
 
-## Konfigurace a validace
+`src/store/projectStore.ts` obsahuje globální stav projektů, aktivní projekt a akce pro vytvoření projektu, přidání zařízení, změnu grafu a aktualizaci konfigurace. Při prvním spuštění aplikace nabídne ukázkovou kancelářskou topologii.
 
-Konfigurace zařízení obsahuje hostname, síťová rozhraní, VLAN (definují se u switchů), DHCP pooly a statické trasy. Rozhraní podporují režimy access a trunk 802.1Q. Klientská validace kontroluje hostname, formát IPv4, souvislou masku podsítě, rozsah VLAN ID, platnost a pořadí adres v DHCP poolech, statické trasy a překrývání podsítí na rozhraních jednoho zařízení. Chybná pole jsou označena ve formuláři a neplatnou konfiguraci nelze uložit.
+Projekty, uzly, jejich konfigurace a spojení se ukládají v LocalStorage prohlížeče pod klíčem `topolab.projects.v1`. Změny uzlů a spojení se nejdřív slučují v editoru; následné zápisy do LocalStorage jsou také zpožděné. Tím se omezuje ukládání při každém pohybu zařízení. Při opuštění editoru se čekající změny grafu uloží okamžitě, aby se při rychlé navigaci neztratily. Při načtení se tvar uložených dat ověřuje; pokud jsou poškozená, aplikace zobrazí chybu a pro aktuální běh použije ukázkový projekt.
 
-## Testování a spuštění
+Katalog funguje jako lokální mock API. Služba `catalogService.ts` načítá `public/data/devices.json` přes `fetch`, ověřuje strukturu odpovědi a umožňuje zrušit požadavek při opuštění stránky. Projekty ani konfigurace se na server neposílají. Nastavení zatím pouze ukazuje neaktivní tlačítka pro import a export; přenos projektů v aktuální verzi implementovaný není.
 
-Jednotkové testy používají Jest (tři sady): `src/features/configuration/networkValidation.test.ts` pokrývá IPv4 adresy, masky podsítě, překrývající se rozsahy a validaci konfigurace, `src/features/analysis/analysisMetrics.test.ts` výpočet analýzy a `src/services/projectValidation.test.ts` strukturu projektů načtených z LocalStorage. Projekt používá Oxlint pro lintování a TypeScript pro kontrolu typů.
+Typický tok přidání zařízení začíná načtením katalogu přes `catalogService.ts`. Po výběru zařízení editor vytvoří uzel a jeho výchozí konfiguraci; React Flow drží aktuální polohu a spojení. Změny grafu se následně předají do Zustand store a `PersistenceBridge` v `App.tsx` uloží změněný projekt do LocalStorage. Analýza používá uložená data jako vstup a pouze z nich počítá odvozené metriky, například počet izolovaných uzlů a pokrytí rozhraní.
+
+## Validace a testování
+
+Formulář zařízení kontroluje hostname, IPv4 adresy, masky podsítě, VLAN ID, DHCP pooly, statické trasy a překrývající se podsítě rozhraní. Neplatnou konfiguraci nelze uložit. Tato pravidla jsou v `src/features/configuration/networkValidation.ts`. Při načtení LocalStorage služba `src/services/projectValidation.ts` ověřuje strukturu projektů a to, zda spojení odkazují na existující uzly. Jde o klientské kontroly, nikoli o zabezpečení backendu.
+
+Jednotkové testy používají Jest a pokrývají čtyři oblasti: `networkValidation.test.ts` ověřuje síťová pravidla, `analysisMetrics.test.ts` výpočet analytických metrik, `projectValidation.test.ts` kontrolu uložených projektů a `graphSaveScheduler.test.ts` slučování a okamžité uložení čekající změny grafu. Oxlint spouští pravidla nakonfigurovaná v `.oxlintrc.json`. Příkaz `npm run build` nejprve kontroluje TypeScript a poté vytváří produkční sestavení Vite.
+
+## Optimalizace a spuštění
+
+Pracovní plocha se načítá líně přes `React.lazy`, filtrování katalogu je memoizované pomocí `useMemo` a nedokončené načtení lze zrušit přes `AbortController`. Změny se slučují před zápisem do LocalStorage. V repozitáři není uložen výsledek měření Lighthouse ani Chrome DevTools; uvedené postupy jsou implementační optimalizace, ne naměřené skóre.
+
+Požadavky na spuštění: Node.js 20.19+ nebo 22.12+ a npm.
 
 ```bash
 npm install
 npm run dev
-npm test
-npm run lint
-npm run build
 ```
-
-Výkon lze ověřit v Chrome DevTools nebo Lighthouse. Pracovní plocha se načítá jako samostatný dynamický chunk (`React.lazy`); katalog používá lokální JSON a nevytváří síťový požadavek na backend, jeho filtrování je memoizované (`useMemo`) a rozpracovaný požadavek se při odchodu ze stránky ruší (`AbortController`).

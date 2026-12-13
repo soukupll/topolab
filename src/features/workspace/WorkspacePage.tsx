@@ -33,6 +33,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DeviceNodeComponent } from '../../components/DeviceNode'
 import { fetchDeviceCatalog } from '../../services/catalogService'
+import { createGraphSaveScheduler } from './graphSaveScheduler'
 import { createNodeForDevice, useProjectStore } from '../../store/projectStore'
 import type {
   CatalogDevice,
@@ -83,6 +84,14 @@ function WorkspaceCanvas({ project }: { project: NetworkProject }) {
   const [search, setSearch] = useState('')
   const [reloadToken, setReloadToken] = useState(0)
   const saveGraph = useProjectStore((state) => state.updateProjectGraph)
+  const persistProjects = useProjectStore((state) => state.persistProjects)
+  const graphSaver = useMemo(
+    () =>
+      createGraphSaveScheduler((graph) =>
+        saveGraph(project.id, graph.nodes, graph.edges),
+      ),
+    [project.id, saveGraph],
+  )
   const { screenToFlowPosition, fitView } = useReactFlow()
 
   useEffect(() => {
@@ -104,13 +113,16 @@ function WorkspaceCanvas({ project }: { project: NetworkProject }) {
   }, [reloadToken])
 
   useEffect(() => {
-    const timeout = window.setTimeout(
-      () => saveGraph(project.id, nodes, edges),
-      400,
-    )
+    graphSaver.schedule({ nodes, edges })
+  }, [edges, graphSaver, nodes])
 
-    return () => window.clearTimeout(timeout)
-  }, [edges, nodes, project.id, saveGraph])
+  useEffect(
+    () => () => {
+      graphSaver.flush()
+      persistProjects()
+    },
+    [graphSaver, persistProjects],
+  )
 
   const visibleDevices = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase('cs-CZ')

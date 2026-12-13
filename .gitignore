@@ -24,6 +24,14 @@ coverage/
 # Local assistant skill
 /.claude/skills/html-visualization/
 
+# Local study material and assignment copy
+/doc.md
+/docs/mapa-projektu.html
+/docs/pruvodce-kodem.md
+/src/assets/desing/desinsystem.md
+/25_BTWA2 - Požadavky na tvorbu semestrální práce.pdf
+/.github/instructions/pony.instructions.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
