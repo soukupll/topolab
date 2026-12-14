@@ -31,6 +31,7 @@ function createNode(
       portCount: 1,
       throughput,
       status: 'online',
+      configurationCapabilities: { dhcpPools: true },
       configuration,
     },
   }

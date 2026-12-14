@@ -1,6 +1,7 @@
 import type {
   DeviceCategory,
   DeviceConfiguration,
+  DeviceConfigurationCapabilities,
   DeviceFlowNode,
   NetworkProject,
   TopologyEdge,
@@ -19,6 +20,12 @@ function isDeviceCategory(value: unknown): value is DeviceCategory {
     value === 'wireless' ||
     value === 'security'
   )
+}
+
+function isDeviceConfigurationCapabilities(
+  value: unknown,
+): value is DeviceConfigurationCapabilities {
+  return isRecord(value) && typeof value.dhcpPools === 'boolean'
 }
 
 function isConfiguration(value: unknown): value is DeviceConfiguration {
@@ -74,6 +81,9 @@ function isDeviceNode(value: unknown): value is DeviceFlowNode {
     return false
   }
 
+  const capabilities = value.data.configurationCapabilities
+  const configuration = value.data.configuration
+
   return (
     typeof value.id === 'string' &&
     value.type === 'device' &&
@@ -89,7 +99,9 @@ function isDeviceNode(value: unknown): value is DeviceFlowNode {
     typeof value.data.portCount === 'number' &&
     typeof value.data.throughput === 'string' &&
     (value.data.status === 'online' || value.data.status === 'offline') &&
-    isConfiguration(value.data.configuration)
+    isDeviceConfigurationCapabilities(capabilities) &&
+    isConfiguration(configuration) &&
+    (capabilities.dhcpPools || configuration.dhcpPools.length === 0)
   )
 }
 
@@ -123,4 +135,45 @@ export function isNetworkProject(value: unknown): value is NetworkProject {
   return value.edges.every(
     (edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target),
   )
+}
+
+export function migrateLegacyProjectCapabilities(value: unknown): unknown {
+  if (!Array.isArray(value)) return value
+
+  return value.map((project) => {
+    if (!isRecord(project) || !Array.isArray(project.nodes)) return project
+
+    return {
+      ...project,
+      nodes: project.nodes.map((node) => {
+        if (
+          !isRecord(node) ||
+          !isRecord(node.data) ||
+          node.data.configurationCapabilities !== undefined
+        ) {
+          return node
+        }
+
+        const supportsDhcpPools =
+          node.data.category === 'router' || node.data.category === 'server'
+        const configuration = isRecord(node.data.configuration)
+          ? {
+              ...node.data.configuration,
+              dhcpPools: supportsDhcpPools
+                ? node.data.configuration.dhcpPools
+                : [],
+            }
+          : node.data.configuration
+
+        return {
+          ...node,
+          data: {
+            ...node.data,
+            configurationCapabilities: { dhcpPools: supportsDhcpPools },
+            configuration,
+          },
+        }
+      }),
+    }
+  })
 }

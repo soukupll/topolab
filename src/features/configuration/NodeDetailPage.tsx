@@ -85,7 +85,10 @@ function NodeConfigurationEditor({
     )
   }
 
-  const errors = validateNodeConfiguration(draft)
+  const errors = validateNodeConfiguration(
+    draft,
+    node.data.configurationCapabilities,
+  )
   const hasErrors = Object.keys(errors).length > 0
   const selectedProject = project
   const selectedNode = node
@@ -411,101 +414,103 @@ function NodeConfigurationEditor({
             </section>
           )}
 
-          <section className="config-section">
-            <div className="config-section__heading">
-              <div>
-                <span className="eyebrow">AUTOMATICKÉ PŘIDĚLOVÁNÍ</span>
-                <h3>DHCP pooly</h3>
+          {node.data.configurationCapabilities.dhcpPools && (
+            <section className="config-section">
+              <div className="config-section__heading">
+                <div>
+                  <span className="eyebrow">AUTOMATICKÉ PŘIDĚLOVÁNÍ</span>
+                  <h3>DHCP pooly</h3>
+                </div>
+                <button
+                  className="button button--secondary button--small"
+                  onClick={() =>
+                    updateDraft((current) => ({
+                      ...current,
+                      dhcpPools: [
+                        ...current.dhcpPools,
+                        {
+                          id: createId('dhcp'),
+                          name: '',
+                          network: '',
+                          subnetMask: '',
+                          defaultGateway: '',
+                          startAddress: '',
+                          endAddress: '',
+                        },
+                      ],
+                    }))
+                  }
+                  type="button"
+                >
+                  <Plus size={15} /> Přidat pool
+                </button>
               </div>
-              <button
-                className="button button--secondary button--small"
-                onClick={() =>
-                  updateDraft((current) => ({
-                    ...current,
-                    dhcpPools: [
-                      ...current.dhcpPools,
-                      {
-                        id: createId('dhcp'),
-                        name: '',
-                        network: '',
-                        subnetMask: '',
-                        defaultGateway: '',
-                        startAddress: '',
-                        endAddress: '',
-                      },
-                    ],
-                  }))
-                }
-                type="button"
-              >
-                <Plus size={15} /> Přidat pool
-              </button>
-            </div>
-            {draft.dhcpPools.length === 0 ? (
-              <p className="section-empty">DHCP pool zatím není nakonfigurován.</p>
-            ) : (
-              <div className="config-record-list">
-                {draft.dhcpPools.map((pool, index) => (
-                  <article className="config-record-card" key={pool.id}>
-                    <div className="config-record-card__heading">
-                      <strong>DHCP pool {index + 1}</strong>
-                      <button
-                        aria-label={`Odebrat DHCP pool ${index + 1}`}
-                        className="icon-button icon-button--danger"
-                        onClick={() =>
-                          updateDraft((current) => ({
-                            ...current,
-                            dhcpPools: current.dhcpPools.filter(
-                              (item) => item.id !== pool.id,
-                            ),
-                          }))
-                        }
-                        type="button"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                    <div className="form-grid form-grid--three">
-                      {[
-                        ['name', 'Název poolu', 'LAN'],
-                        ['network', 'Síť', '192.168.20.0'],
-                        ['subnetMask', 'Maska', '255.255.255.0'],
-                        ['defaultGateway', 'Výchozí brána', '192.168.20.1'],
-                        ['startAddress', 'První adresa', '192.168.20.20'],
-                        ['endAddress', 'Poslední adresa', '192.168.20.200'],
-                      ].map(([field, label, placeholder]) => {
-                        const key = field as keyof typeof pool
-                        const errorKey = `dhcpPools.${index}.${field}`
+              {draft.dhcpPools.length === 0 ? (
+                <p className="section-empty">DHCP pool zatím není nakonfigurován.</p>
+              ) : (
+                <div className="config-record-list">
+                  {draft.dhcpPools.map((pool, index) => (
+                    <article className="config-record-card" key={pool.id}>
+                      <div className="config-record-card__heading">
+                        <strong>DHCP pool {index + 1}</strong>
+                        <button
+                          aria-label={`Odebrat DHCP pool ${index + 1}`}
+                          className="icon-button icon-button--danger"
+                          onClick={() =>
+                            updateDraft((current) => ({
+                              ...current,
+                              dhcpPools: current.dhcpPools.filter(
+                                (item) => item.id !== pool.id,
+                              ),
+                            }))
+                          }
+                          type="button"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                      <div className="form-grid form-grid--three">
+                        {[
+                          ['name', 'Název poolu', 'LAN'],
+                          ['network', 'Síť', '192.168.20.0'],
+                          ['subnetMask', 'Maska', '255.255.255.0'],
+                          ['defaultGateway', 'Výchozí brána', '192.168.20.1'],
+                          ['startAddress', 'První adresa', '192.168.20.20'],
+                          ['endAddress', 'Poslední adresa', '192.168.20.200'],
+                        ].map(([field, label, placeholder]) => {
+                          const key = field as keyof typeof pool
+                          const errorKey = `dhcpPools.${index}.${field}`
 
-                        return (
-                          <label className="field-control" key={field}>
-                            <span>{label}</span>
-                            <input
-                              aria-invalid={Boolean(errors[errorKey])}
-                              inputMode={field === 'name' ? undefined : 'decimal'}
-                              onChange={(event) =>
-                                updateDraft((current) => ({
-                                  ...current,
-                                  dhcpPools: current.dhcpPools.map((item) =>
-                                    item.id === pool.id
-                                      ? { ...item, [key]: event.target.value }
-                                      : item,
-                                  ),
-                                }))
-                              }
-                              placeholder={placeholder}
-                              value={pool[key]}
-                            />
-                            {errorFor(errorKey)}
-                          </label>
-                        )
-                      })}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
+                          return (
+                            <label className="field-control" key={field}>
+                              <span>{label}</span>
+                              <input
+                                aria-invalid={Boolean(errors[errorKey])}
+                                inputMode={field === 'name' ? undefined : 'decimal'}
+                                onChange={(event) =>
+                                  updateDraft((current) => ({
+                                    ...current,
+                                    dhcpPools: current.dhcpPools.map((item) =>
+                                      item.id === pool.id
+                                        ? { ...item, [key]: event.target.value }
+                                        : item,
+                                    ),
+                                  }))
+                                }
+                                placeholder={placeholder}
+                                value={pool[key]}
+                              />
+                              {errorFor(errorKey)}
+                            </label>
+                          )
+                        })}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
 
           <section className="config-section">
             <div className="config-section__heading">

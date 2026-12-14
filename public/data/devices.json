@@ -8,7 +8,8 @@
     "portCount": 3,
     "throughput": "100 Mbps",
     "description": "Všestranný směrovač pro propojení podsítí a správu provozu.",
-    "capabilities": ["Statické směrování", "DHCP", "NAT"]
+    "capabilities": ["Statické směrování", "DHCP", "NAT"],
+    "configurationCapabilities": { "dhcpPools": true }
   },
   {
     "id": "switch-catalyst-9200",
@@ -19,7 +20,8 @@
     "portCount": 24,
     "throughput": "1 Gbps",
     "description": "Přístupový switch s podporou VLAN a trunk portů.",
-    "capabilities": ["VLAN", "802.1Q trunk", "STP"]
+    "capabilities": ["VLAN", "802.1Q trunk", "STP"],
+    "configurationCapabilities": { "dhcpPools": false }
   },
   {
     "id": "server-proliant-microserver",
@@ -30,7 +32,8 @@
     "portCount": 2,
     "throughput": "1 Gbps",
     "description": "Server pro síťové služby, DHCP a interní aplikace.",
-    "capabilities": ["DHCP", "DNS", "Web server"]
+    "capabilities": ["DHCP", "DNS", "Web server"],
+    "configurationCapabilities": { "dhcpPools": true }
   },
   {
     "id": "workstation-pc",
@@ -41,7 +44,8 @@
     "portCount": 1,
     "throughput": "1 Gbps",
     "description": "Koncová stanice pro ověření konektivity v síti.",
-    "capabilities": ["IPv4", "DHCP client", "Ethernet"]
+    "capabilities": ["IPv4", "DHCP client", "Ethernet"],
+    "configurationCapabilities": { "dhcpPools": false }
   },
   {
     "id": "access-point-9100",
@@ -52,7 +56,8 @@
     "portCount": 2,
     "throughput": "1.2 Gbps",
     "description": "Bezdrátový přístupový bod pro rozšíření lokální sítě.",
-    "capabilities": ["Wi-Fi 6", "WPA3", "VLAN"]
+    "capabilities": ["Wi-Fi 6", "WPA3", "VLAN"],
+    "configurationCapabilities": { "dhcpPools": false }
   },
   {
     "id": "firewall-ftd-1010",
@@ -63,6 +68,7 @@
     "portCount": 8,
     "throughput": "650 Mbps",
     "description": "Bezpečnostní brána pro segmentaci a kontrolu provozu.",
-    "capabilities": ["ACL", "Stateful firewall", "VPN"]
+    "capabilities": ["ACL", "Stateful firewall", "VPN"],
+    "configurationCapabilities": { "dhcpPools": false }
   }
 ]

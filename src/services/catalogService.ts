@@ -30,7 +30,9 @@ function isCatalogDevice(value: unknown): value is CatalogDevice {
     typeof value.throughput === 'string' &&
     typeof value.description === 'string' &&
     Array.isArray(value.capabilities) &&
-    value.capabilities.every((capability) => typeof capability === 'string')
+    value.capabilities.every((capability) => typeof capability === 'string') &&
+    isRecord(value.configurationCapabilities) &&
+    typeof value.configurationCapabilities.dhcpPools === 'boolean'
   )
 }
 

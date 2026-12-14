@@ -8,6 +8,10 @@ export type DeviceCategory =
   | 'wireless'
   | 'security'
 
+export interface DeviceConfigurationCapabilities {
+  dhcpPools: boolean
+}
+
 export interface CatalogDevice {
   id: string
   name: string
@@ -18,6 +22,7 @@ export interface CatalogDevice {
   throughput: string
   description: string
   capabilities: string[]
+  configurationCapabilities: DeviceConfigurationCapabilities
 }
 
 export interface NetworkInterfaceConfig {
@@ -69,6 +74,7 @@ interface DeviceNodeData extends Record<string, unknown> {
   portCount: number
   throughput: string
   status: 'online' | 'offline'
+  configurationCapabilities: DeviceConfigurationCapabilities
   configuration: DeviceConfiguration
 }
 

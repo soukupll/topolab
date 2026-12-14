@@ -6,6 +6,9 @@ import {
   validateNodeConfiguration,
 } from './networkValidation'
 
+const dhcpCapable = { dhcpPools: true }
+const dhcpUnsupported = { dhcpPools: false }
+
 describe('IPv4 validation', () => {
   it('accepts valid IPv4 addresses and rejects malformed octets', () => {
     expect(isValidIPv4('192.168.1.25')).toBe(true)
@@ -64,7 +67,7 @@ describe('node configuration validation', () => {
       enabled: true,
     }
 
-    expect(validateNodeConfiguration(configuration).interfaces).toBe(
+    expect(validateNodeConfiguration(configuration, dhcpCapable).interfaces).toBe(
       'Adresní rozsahy rozhraní se překrývají.',
     )
   })
@@ -84,6 +87,38 @@ describe('node configuration validation', () => {
       enabled: true,
     }
 
-    expect(validateNodeConfiguration(configuration)).toEqual({})
+    expect(validateNodeConfiguration(configuration, dhcpCapable)).toEqual({})
+  })
+
+  it('rejects DHCP pools on devices that do not support them', () => {
+    const configuration = createDefaultConfiguration('PC-01', 1, 'endpoint')
+    configuration.dhcpPools.push({
+      id: 'pool-1',
+      name: 'LAN',
+      network: '192.168.1.0',
+      subnetMask: '255.255.255.0',
+      defaultGateway: '192.168.1.1',
+      startAddress: '192.168.1.10',
+      endAddress: '192.168.1.100',
+    })
+
+    expect(validateNodeConfiguration(configuration, dhcpUnsupported).dhcpPools).toBe(
+      'Toto zařízení nepodporuje konfiguraci DHCP poolů.',
+    )
+  })
+
+  it('validates DHCP pools on devices that support them', () => {
+    const configuration = createDefaultConfiguration('SRV-DHCP', 1, 'server')
+    configuration.dhcpPools.push({
+      id: 'pool-1',
+      name: 'LAN',
+      network: '192.168.1.0',
+      subnetMask: '255.255.255.0',
+      defaultGateway: '192.168.1.1',
+      startAddress: '192.168.1.10',
+      endAddress: '192.168.1.100',
+    })
+
+    expect(validateNodeConfiguration(configuration, dhcpCapable)).toEqual({})
   })
 })

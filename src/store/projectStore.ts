@@ -7,7 +7,10 @@ import type {
   TopologyEdge,
 } from '../types/network'
 import { createDefaultConfiguration } from '../features/configuration/configurationFactory'
-import { isNetworkProject } from '../services/projectValidation'
+import {
+  isNetworkProject,
+  migrateLegacyProjectCapabilities,
+} from '../services/projectValidation'
 import { createId } from '../utils/id'
 
 const STORAGE_KEY = 'topolab.projects.v1'
@@ -15,7 +18,14 @@ const STORAGE_KEY = 'topolab.projects.v1'
 function createDeviceNode(
   device: Pick<
     CatalogDevice,
-    'id' | 'name' | 'model' | 'category' | 'icon' | 'portCount' | 'throughput'
+    | 'id'
+    | 'name'
+    | 'model'
+    | 'category'
+    | 'icon'
+    | 'portCount'
+    | 'throughput'
+    | 'configurationCapabilities'
   >,
   position: { x: number; y: number },
 ): DeviceFlowNode {
@@ -34,6 +44,7 @@ function createDeviceNode(
       portCount: device.portCount,
       throughput: device.throughput,
       status: 'online',
+      configurationCapabilities: device.configurationCapabilities,
       configuration: createDefaultConfiguration(
         hostname,
         device.portCount,
@@ -81,6 +92,7 @@ function createStarterProject(): NetworkProject {
         icon: 'router',
         portCount: 3,
         throughput: '100 Mbps',
+        configurationCapabilities: { dhcpPools: true },
       },
       { x: 80, y: 170 },
     ),
@@ -96,6 +108,7 @@ function createStarterProject(): NetworkProject {
         icon: 'switch',
         portCount: 24,
         throughput: '1 Gbps',
+        configurationCapabilities: { dhcpPools: false },
       },
       { x: 390, y: 170 },
     ),
@@ -111,6 +124,7 @@ function createStarterProject(): NetworkProject {
         icon: 'server',
         portCount: 2,
         throughput: '1 Gbps',
+        configurationCapabilities: { dhcpPools: true },
       },
       { x: 700, y: 70 },
     ),
@@ -126,6 +140,7 @@ function createStarterProject(): NetworkProject {
         icon: 'endpoint',
         portCount: 1,
         throughput: '1 Gbps',
+        configurationCapabilities: { dhcpPools: false },
       },
       { x: 700, y: 270 },
     ),
@@ -140,6 +155,7 @@ function createStarterProject(): NetworkProject {
       icon: 'wireless',
       portCount: 2,
       throughput: '1.2 Gbps',
+      configurationCapabilities: { dhcpPools: false },
     },
     { x: 390, y: 390 },
   )
@@ -206,7 +222,9 @@ function readProjects(): { projects: NetworkProject[]; error: string | null } {
     const stored = window.localStorage.getItem(STORAGE_KEY)
     if (stored === null) return { projects: [starter], error: null }
 
-    const parsed: unknown = JSON.parse(stored)
+    const parsed: unknown = migrateLegacyProjectCapabilities(
+      JSON.parse(stored),
+    )
     if (!Array.isArray(parsed) || !parsed.every(isNetworkProject)) {
       throw new Error('Uložená data nemají očekávaný formát.')
     }

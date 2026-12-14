@@ -1,4 +1,7 @@
-import type { DeviceConfiguration } from '../../types/network'
+import type {
+  DeviceConfiguration,
+  DeviceConfigurationCapabilities,
+} from '../../types/network'
 
 interface IPv4SubnetInput {
   ipAddress: string
@@ -68,6 +71,7 @@ export function hasOverlappingSubnets(
 
 export function validateNodeConfiguration(
   configuration: DeviceConfiguration,
+  capabilities: DeviceConfigurationCapabilities,
 ): ConfigurationErrors {
   const errors: ConfigurationErrors = {}
   const hostname = configuration.hostname.trim()
@@ -135,33 +139,37 @@ export function validateNodeConfiguration(
     }
   })
 
-  configuration.dhcpPools.forEach((pool, index) => {
-    const prefix = `dhcpPools.${index}`
+  if (!capabilities.dhcpPools && configuration.dhcpPools.length > 0) {
+    errors.dhcpPools = 'Toto zařízení nepodporuje konfiguraci DHCP poolů.'
+  } else if (capabilities.dhcpPools) {
+    configuration.dhcpPools.forEach((pool, index) => {
+      const prefix = `dhcpPools.${index}`
 
-    if (!pool.name.trim()) errors[`${prefix}.name`] = 'Zadejte název poolu.'
-    if (!isValidIPv4(pool.network)) {
-      errors[`${prefix}.network`] = 'Zadejte platnou IPv4 síť.'
-    }
-    if (!isValidSubnetMask(pool.subnetMask)) {
-      errors[`${prefix}.subnetMask`] = 'Maska podsítě není platná.'
-    }
-    if (!isValidIPv4(pool.defaultGateway)) {
-      errors[`${prefix}.defaultGateway`] = 'Zadejte platnou bránu.'
-    }
-    if (!isValidIPv4(pool.startAddress)) {
-      errors[`${prefix}.startAddress`] = 'Zadejte platnou počáteční adresu.'
-    }
-    if (!isValidIPv4(pool.endAddress)) {
-      errors[`${prefix}.endAddress`] = 'Zadejte platnou koncovou adresu.'
-    }
+      if (!pool.name.trim()) errors[`${prefix}.name`] = 'Zadejte název poolu.'
+      if (!isValidIPv4(pool.network)) {
+        errors[`${prefix}.network`] = 'Zadejte platnou IPv4 síť.'
+      }
+      if (!isValidSubnetMask(pool.subnetMask)) {
+        errors[`${prefix}.subnetMask`] = 'Maska podsítě není platná.'
+      }
+      if (!isValidIPv4(pool.defaultGateway)) {
+        errors[`${prefix}.defaultGateway`] = 'Zadejte platnou bránu.'
+      }
+      if (!isValidIPv4(pool.startAddress)) {
+        errors[`${prefix}.startAddress`] = 'Zadejte platnou počáteční adresu.'
+      }
+      if (!isValidIPv4(pool.endAddress)) {
+        errors[`${prefix}.endAddress`] = 'Zadejte platnou koncovou adresu.'
+      }
 
-    const start = parseIPv4(pool.startAddress)
-    const end = parseIPv4(pool.endAddress)
-    if (start !== null && end !== null && start > end) {
-      errors[`${prefix}.endAddress`] =
-        'Koncová adresa musí být za počáteční adresou.'
-    }
-  })
+      const start = parseIPv4(pool.startAddress)
+      const end = parseIPv4(pool.endAddress)
+      if (start !== null && end !== null && start > end) {
+        errors[`${prefix}.endAddress`] =
+          'Koncová adresa musí být za počáteční adresou.'
+      }
+    })
+  }
 
   configuration.staticRoutes.forEach((route, index) => {
     const prefix = `staticRoutes.${index}`
